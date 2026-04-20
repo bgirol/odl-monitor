@@ -16,6 +16,7 @@ Datenpipeline und Analysewerkzeuge für die Ortsdosisleistungs-Messdaten (ODL) d
 - Erkennt Anomalien in den Zeitreihen mit Isolation Forest (scikit-learn)
 - Visualisiert alle Stationen auf einer interaktiven Leaflet-Karte (farbcodiert nach Messwert)
 - Berechnet saisonale Muster (Radon-Anstieg im Winter sichtbar)
+- Pflegt einen Datenkatalog (Quelle, Lizenz, Einheit, letzter Lauf) direkt in der Datenbank
 
 ---
 
