@@ -2,6 +2,8 @@
 
 Datenpipeline und Analysewerkzeuge für die Ortsdosisleistungs-Messdaten (ODL) des Bundesamts für Strahlenschutz (BfS). Die Daten stammen aus dem öffentlichen IMIS-OpenData-Dienst und umfassen rund 1.700 Messstationen in Deutschland.
 
+**ODL** (Ortsdosisleistung) bezeichnet die Intensität der Gammastrahlung an einem bestimmten Ort, gemessen in Mikrosievert pro Stunde (µSv/h). Das BfS (Bundesamt für Strahlenschutz) betreibt ein flächendeckendes Messnetz in Deutschland und stellt die Daten öffentlich zur Verfügung — über einen WFS (Web Feature Service), eine standardisierte Schnittstelle zum Abrufen von Geodaten. Über diese API (Application Programming Interface, also eine programmierbare Schnittstelle) lassen sich aktuelle Messwerte und Zeitreihen automatisiert abrufen.
+
 ![Interaktive Karte](images/odl_map_screenshot.png)
 
 ---
