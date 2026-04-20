@@ -1,0 +1,7 @@
+requests
+pandas
+psycopg2-binary
+scikit-learn
+folium
+matplotlib
+python-dotenv
