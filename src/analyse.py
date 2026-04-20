@@ -2,10 +2,35 @@
 Zeitreihenanalyse und Anomalieerkennung für ODL-Messdaten.
 """
 
+import os
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import psycopg2
 from sklearn.ensemble import IsolationForest
+
+
+def get_connection():
+    return psycopg2.connect(
+        host=os.getenv("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT", 5432)),
+        dbname=os.getenv("DB_NAME", "odl"),
+        user=os.getenv("DB_USER", "odl_user"),
+        password=os.getenv("DB_PASSWORD", ""),
+    )
+
+
+def load_historic(station_name: str) -> pd.DataFrame:
+    """Tagesmittelwerte aus measurements_daily für eine Station laden."""
+    sql = """
+        SELECT date AS timestamp, value_usvh
+        FROM measurements_daily
+        WHERE name = %s
+        ORDER BY date
+    """
+    with get_connection() as conn:
+        df = pd.read_sql(sql, conn, params=(station_name,), parse_dates=["timestamp"])
+    return df
 
 
 def load_timeseries_csv(path: str) -> pd.DataFrame:
@@ -81,16 +106,23 @@ def plot_seasonal(monthly: pd.DataFrame, station_name: str = "", output_path: st
 
 if __name__ == "__main__":
     import sys
-    path = sys.argv[1] if len(sys.argv) > 1 else "data/timeseries_DEZ0472.csv"
+    from dotenv import load_dotenv
+    load_dotenv()
 
-    df = load_timeseries_csv(path)
-    print(f"{len(df)} Datenpunkte geladen.")
+    station = sys.argv[1] if len(sys.argv) > 1 else "Braunschweig (PTB)"
+    safe_name = station.replace(" ", "_").replace("(", "").replace(")", "")
 
-    df = detect_anomalies(df)
-    n_anomalies = df["anomaly"].sum()
-    print(f"Anomalien erkannt: {n_anomalies} ({n_anomalies/len(df)*100:.1f}%)")
+    print(f"Lade Historikdaten für: {station}")
+    df = load_historic(station)
+    print(f"  {len(df)} Tagesmittelwerte geladen.")
 
-    plot_timeseries(df, station_name=path, output_path="data/timeseries.png")
+    df = detect_anomalies(df, contamination=0.02)
+    n_anomalies = int(df["anomaly"].sum())
+    print(f"  Anomalien erkannt: {n_anomalies} ({n_anomalies/len(df)*100:.1f}%)")
+
+    plot_timeseries(df, station_name=station,
+                    output_path=f"data/anomalies_{safe_name}.png")
 
     monthly = seasonal_pattern(df)
-    plot_seasonal(monthly, station_name=path, output_path="data/seasonal.png")
+    plot_seasonal(monthly, station_name=station,
+                  output_path=f"data/seasonal_{safe_name}.png")
