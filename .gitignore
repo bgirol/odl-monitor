@@ -2,5 +2,6 @@
 data/*.csv
 data/*.html
 data/*.png
+data/historic/*.zip
 __pycache__/
 *.pyc

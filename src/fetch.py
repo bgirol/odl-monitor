@@ -9,7 +9,7 @@ import pandas as pd
 WFS_URL = "https://www.imis.bfs.de/ogc/opendata/ows"
 
 LAYER_LATEST = "opendata:odlinfo_odl_1h_latest"
-LAYER_TIMESERIES = "opendata:odlinfo_odl_1h"
+LAYER_TIMESERIES = "opendata:odlinfo_timeseries_odl_1h"
 
 MAX_STATIONS = 2000   # BfS hat ~1.700 Stationen, kein Paging nötig
 
@@ -84,12 +84,12 @@ def fetch_timeseries(station_id: str, days: int = 30) -> pd.DataFrame:
     for f in data["features"]:
         p = f["properties"]
         rows.append({
-            "station_id":   p["id"],
-            "timestamp":    pd.to_datetime(p["start_measure"]),
-            "value_usvh":   p["value"],
-            "value_cosmic": p["value_cosmic"],
-            "value_terrestrial": p["value_terrestrial"],
-            "validated":    p["validated"],
+            "station_id":        p["id"],
+            "timestamp":         pd.to_datetime(p["start_measure"]),
+            "value_usvh":        p["value"],
+            "value_cosmic":      p.get("value_cosmic"),
+            "value_terrestrial": p.get("value_terrestrial"),
+            "validated":         p.get("validated", 1),
         })
 
     return pd.DataFrame(rows).sort_values("timestamp").reset_index(drop=True)
